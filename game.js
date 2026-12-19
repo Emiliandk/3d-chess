@@ -26,7 +26,7 @@ export function adjudicatePosition({board,inCheck,hasLegalMove,repetitions,halfm
   return {result:drawReason ? 'draw' : null,drawReason};
 }
 
-export function createGame({ onChange = () => {}, onPromotion } = {}) {
+export function createGame({ onChange = () => {}, onPromotion, localEngine } = {}) {
   const CHESS_API_URL = 'https://chess-api.com/v1';
   const files = ['a','b','c','d','e','f','g','h'];
   let board = initialBoard();
@@ -244,7 +244,7 @@ export function createGame({ onChange = () => {}, onPromotion } = {}) {
     // ready means prepared to request; hasResponded records a verified reply.
     await Promise.resolve();
     if (startupId!==engineSearchId || !started) return;
-    if (typeof navigator!=='undefined' && navigator.onLine===false) {
+    if (!localEngine && typeof navigator!=='undefined' && navigator.onLine===false) {
       failEngine('Ingen internetforbindelse. Chess-API.com kræver internet.');
       return;
     }
@@ -278,6 +278,27 @@ export function createGame({ onChange = () => {}, onPromotion } = {}) {
     executeMove(from,move,promotion);
   }
 
+  async function requestRemote(fen,depth,searchId,controller) {
+    const response=await fetch(CHESS_API_URL, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        fen, variants:1, depth, maxThinkingTime:100,
+        taskId:`3dskak-${Date.now()}-${searchId}`
+      }),
+      signal:controller.signal
+    });
+    if (!response.ok) {
+      let detail='';
+      try {
+        const errorData=await response.json();
+        detail=errorData?.error || errorData?.text || errorData?.message || '';
+      } catch (_) {}
+      throw new Error(detail || `Chess-API.com svarede med HTTP ${response.status}.`);
+    }
+    return await response.json();
+  }
+
   async function maybeRequestEngineMove() {
     if (!started || replaying || gameOver || turn!==engineColor || engineThinking) return;
     // This casual opponent always exercises an available draw claim. Replay
@@ -302,31 +323,16 @@ export function createGame({ onChange = () => {}, onPromotion } = {}) {
     render();
 
     try {
-      const response=await fetch(CHESS_API_URL, {
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({
-          fen, variants:1, depth, maxThinkingTime:100,
-          taskId:`3dskak-${Date.now()}-${searchId}`
-        }),
-        signal:controller.signal
-      });
-      if (!response.ok) {
-        let detail='';
-        try {
-          const errorData=await response.json();
-          detail=errorData?.error || errorData?.text || errorData?.message || '';
-        } catch (_) {}
-        throw new Error(detail || `Chess-API.com svarede med HTTP ${response.status}.`);
-      }
-      const data=await response.json();
+      const data=localEngine
+        ? await localEngine.search({fen,depth,signal:controller.signal})
+        : await requestRemote(fen,depth,searchId,controller);
       if (searchId!==engineSearchId) return;
-      if (!data || typeof data!=='object') throw new Error('Chess-API.com returnerede et ugyldigt svar.');
+      if (!data || typeof data!=='object') throw new Error('Motoren returnerede et ugyldigt svar.');
       if (data.error || data.type==='error') {
-        throw new Error(data.error || data.text || 'Chess-API.com returnerede en fejl.');
+        throw new Error(data.error || data.text || 'Motoren returnerede en fejl.');
       }
       const bestmove=data.move || data.lan;
-      if (!bestmove) throw new Error('Chess-API.com returnerede ikke et motortræk.');
+      if (!bestmove) throw new Error('Motoren returnerede ikke et motortræk.');
 
       engineThinking=false;
       engineAbortController=null;
@@ -347,7 +353,7 @@ export function createGame({ onChange = () => {}, onPromotion } = {}) {
       engineAbortController=null;
       const message=error?.message || String(error);
       if (/INVALID_FEN_VALIDATION_ERROR|invalid\s+fen/i.test(message)) {
-        failEngine('Chess-API afviste skakstillingen. Prøv igen eller start et nyt spil.');
+        failEngine('Motoren afviste skakstillingen. Prøv igen eller start et nyt spil.');
       } else {
         failEngine(message);
       }
@@ -863,6 +869,7 @@ export function createGame({ onChange = () => {}, onPromotion } = {}) {
   }
 
   function dispose() {
+    localEngine?.dispose();
     started=false;
     cancelEngineSearch();
     engineLoading=false;

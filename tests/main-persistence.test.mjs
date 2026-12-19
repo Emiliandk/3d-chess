@@ -12,6 +12,7 @@ import {createBackupText,parseBackupText,MAX_BACKUP_BYTES} from '../game-backup.
 const source = await readFile(new URL('../main.js', import.meta.url), 'utf8');
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const imports = [
+  "import {createLocalEngine} from './local-engine.js';",
   "import {createGame} from './game.js';",
   "import {createChessScene} from './scene.js';",
   "import {createGameStorage} from './game-storage.js';",
@@ -23,7 +24,7 @@ for (const statement of imports) {
   entrypoint = entrypoint.replace(statement, '');
 }
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
-const runMain = new AsyncFunction('createGame', 'createChessScene', 'createGameStorage',
+const runMain = new AsyncFunction('createLocalEngine', 'createGame', 'createChessScene', 'createGameStorage',
   'createBackupText', 'parseBackupText', 'MAX_BACKUP_BYTES',
   'document', 'window', 'location', `${entrypoint}\nreturn {dispose: () => game.dispose()};`);
 const originalWindow = globalThis.window;
@@ -177,7 +178,7 @@ async function mount(storage = memory(), replies = []) {
       toggleDrone:()=>{scene.drone.running=!scene.drone.running;publishDrone();}
     };
   };
-  const entry = await runMain(createGame, renderer, createGameStorage, createBackupText, parseBackupText, MAX_BACKUP_BYTES, document, window,
+  const entry = await runMain(() => undefined, createGame, renderer, createGameStorage, createBackupText, parseBackupText, MAX_BACKUP_BYTES, document, window,
     {reload: () => assert.fail('No reload is expected in persistence flows')});
   const app = {storage, requests, scene, dispose: entry.dispose,
     canMove:()=>callbacks.canMove(),

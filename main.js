@@ -1,3 +1,4 @@
+import {createLocalEngine} from './local-engine.js';
 import {createGame} from './game.js';
 import {createChessScene} from './scene.js';
 import {createGameStorage} from './game-storage.js';
@@ -56,7 +57,8 @@ function showState(s){
   if(!canClaim&&drawModal.open)drawModal.close();
   $('humanColor').value=s.humanColor;$('skillLevel').value=String(s.engine.targetDepth);
   $('engineBadge').textContent=`DYBDE ${s.engine.targetDepth}`;
-  $('engineState').textContent=s.gameOver?'Partiet er afsluttet.':s.engine.failed?'Forbindelsen lykkedes ikke. Prøv igen for at fortsætte.':s.engine.thinking?'Finder computerens næste træk…':s.engine.loading?'Gør motoren klar…':s.engine.hasResponded?'Forbundet via Chess-API.com':'Klar til at spille · kræver internet';
+  $('engineName').textContent=localEngine?.name||'Stockfish';
+  $('engineState').textContent=s.gameOver?'Partiet er afsluttet.':s.engine.failed?'Motoren kunne ikke svare. Prøv igen.':s.engine.thinking?'Finder computerens næste træk…':localEngine?.name?'Kører i din browser':'Indlæses ved computerens første træk';
   $('engineState').title=s.engine.failed?s.engine.error:'';
   $('engineEval').textContent=s.gameOver?statusFor(s):formatEval(s.engine);$('retryEngine').hidden=!s.engine.failed||s.gameOver;
   $('moveCount').textContent=s.moveLog.length+' træk';
@@ -68,7 +70,8 @@ function showState(s){
   else if(!s.pendingPromotion&&promotion.open){promotion.close();previousFocus?.focus();}
   persist();
 }
-const game=createGame({onChange:showState});
+const localEngine=createLocalEngine();
+const game=createGame({onChange:showState,localEngine});
 function finishResumeChoice(){awaitingResume=false;savedGame=null;saveEnabled=true;$('resumeGame').hidden=true;if(resumeModal.open)resumeModal.close();showState(game.getState());}
 function offerResumeChoice(){
   if(!awaitingResume||!sceneReady)return false;
@@ -96,6 +99,16 @@ $('resumeContinue').addEventListener('click',async()=>{resumeModal.close();await
 $('resumeFresh').addEventListener('click',()=>{resumeModal.close();requestNewGame();});
 resumeModal.addEventListener('close',()=>{if(!resetModal.open&&!importModal.open&&!promotion.open)$('boardCanvas').focus();});
 document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)offerResumeChoice();});
+// A dialog close event can wait for the next 3D frame. Cancel the search
+// on confirmation so an old reply cannot be saved during that interval.
+resetModal.addEventListener('submit',event=>{
+  if(event.submitter?.value!=='confirm')return;
+  event.preventDefault();
+  const options=resetOptions;
+  resetOptions=null;
+  resetModal.close('');
+  void startFresh(options);
+});
 resetModal.addEventListener('close',()=>{const options=resetOptions;resetOptions=null;resetFocus?.focus();if(resetModal.returnValue==='confirm'&&options)void startFresh(options);});
 $('undo').addEventListener('click',()=>game.undo());
 $('mobileUndo').addEventListener('click',()=>game.undo());

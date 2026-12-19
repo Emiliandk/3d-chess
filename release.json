@@ -1,9 +1,9 @@
 {
-  "version": "2.3.4",
-  "releasedOn": "2026-11-05",
+  "version": "2.4.0",
+  "releasedOn": "2026-12-19",
   "changes": [
-    "Bibliotekets panorama og træmaterialer er opdateret med GPT Image Sunburst",
-    "Brættets markeringer, koordinater og betjeningsikoner er tydeligere",
-    "3D-scenen henter mindre grafik, og de seks Staunton-modeller er optimeret tabsfrit"
+    "Stockfish 19 Lite WASM beregner computerens træk i browseren",
+    "Spillet behøver ikke længere Chess-API for at få et computertræk",
+    "Eksisterende gemte partier understøttes fortsat"
   ]
 }

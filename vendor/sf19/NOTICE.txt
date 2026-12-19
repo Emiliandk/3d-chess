@@ -1,0 +1,24 @@
+Stockfish.js 19 Lite WASM, single-threaded. GPLv3, without warranty.
+Copyright 2026 Chess.com, LLC. Browser port by Nathan Rugg.
+Based on Stockfish by T. Romstad, M. Costalba, J. Kiiski, G. Linscott
+and other contributors (AUTHORS). See Copying.txt for the full license.
+Stockfish release https://stockfishchess.org/blog/2026/stockfish-19/
+Unmodified worker and WASM from npm stockfish@19.0.0 (package/bin).
+https://registry.npmjs.org/stockfish/-/stockfish-19.0.0.tgz
+sha512-jDyYLbqNpboQcMs5HodTHI2CrKL74zkQWb1+sgoNXw5HI6avTblW4G0X7afFt3BBOc6VbTSkOV64EUxm/DWSpg==
+Source https://github.com/nmrugg/stockfish.js/tree/54fde71d90c7c403964f6cacef48f7bbec495df1
+Embedded Lite network by Chris Bao (sscg13)
+https://tests.stockfishchess.org/api/nn/nn-61e7af4bb97d.nnue
+SHA256 61e7af4bb97d51eeeb25d322916f86513b5cd3a827ce189c98c6e31946f99e5b
+Complete corresponding source, including network and build scripts,
+is available alongside this file at ./source.tar.gz
+Extract with tar xzf source.tar.gz and cd stockfish.js
+Use Node, make and Emscripten 3.1.7 (emcc on PATH).
+node build.js --all --only-lite-single
+See README.md and node build.js --help. No rebuild is needed to play.
+Preserve this notice, license, authors, and equivalent source access
+when redistributing. No changes made to the distributed engine.
+SHA256 of supplied files:
+d3344124ab067fb0b90ee77873bb8e9fbf5fc01bc525fe714b0f942581e889e6  stockfish-19-lite-single.js
+57ac2d72312aba346760e3f173f687a8c211208e97a87268436f7f0e10bb5387  stockfish-19-lite-single.wasm
+7a928bfcc6e2c326102fe3445160177c9331a32a996296b368c9b1338d0828f5  source.tar.gz

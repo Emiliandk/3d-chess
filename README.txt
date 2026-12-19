@@ -53,10 +53,9 @@ Vercel-konfigurationen serverer projektmappen som statiske filer.
 
 MOTOR
 -----
-Stockfish leveres via https://chess-api.com/v1 som i den eksisterende app.
-Internet er nødvendigt, når computeren skal trække. Kun den aktuelle FEN-stilling
-og analyseindstillinger sendes. Der følger ingen lokal Stockfish-motor med.
-Fejl fra API'et vises med mulighed for at prøve samme stilling igen.
+Stockfish.js Lite kører lokalt i en separat worker. Se vendor/sf19/NOTICE.txt.
+Første træk henter motoren fra samme websted. Der er ingen ekstern reserve.
+Ved fejl kan du prøve samme stilling igen.
 Fortryd, nyt spil og ændret søgedybde annullerer igangværende analyser, og
 forældede svar får ikke lov at ændre en nyere stilling.
 Nye partier starter ved søgedybde 3. De seks valg går op til dybde 18 og er
@@ -224,7 +223,7 @@ og spilkontrollerne deaktiveres.
 FILER OG RETTIGHEDER
 -------------------
 index.html, style.css, main.js: brugerflade.
-game.js: skakregler, remis, gendannelse og Chess-API-adapteren.
+game.js: skakregler, remis, gendannelse og motorvalidering og den tidligere API-adapter til regressionstest.
 game-storage.js: lokal lagring med fejlhåndtering.
 game-backup.js: lokal backup og validering ved genafspilning af træk.
 scene.js, board.js, camera.js: 3D-scene, fysisk spilleflade, klik og kamera.
