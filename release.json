@@ -1,9 +1,9 @@
 {
-  "version": "2.4.0",
-  "releasedOn": "2026-12-19",
+  "version": "2.5.0",
+  "releasedOn": "2026-12-20",
   "changes": [
-    "Stockfish 19 Lite WASM beregner computerens træk i browseren",
-    "Spillet behøver ikke længere Chess-API for at få et computertræk",
-    "Eksisterende gemte partier understøttes fortsat"
+    "Analysér et træk før og efter med Stockfish 19 Full",
+    "Full hentes først, når du starter analysen",
+    "Stockfish 19 Lite driver stadig det almindelige spil"
   ]
 }

@@ -70,3 +70,23 @@ dialog{background:#2d261e;border:1px solid var(--control-line);border-radius:4px
 .game-backup{grid-column:1/-1;margin:0 0 24px;border-top:1px solid var(--line);padding-top:12px;font-size:.8125rem;line-height:1.6;color:var(--muted)}.game-backup summary{cursor:pointer;padding:6px 0;color:var(--cream)}.game-backup p{margin:10px 0}.backup-actions{display:flex;gap:10px;flex-wrap:wrap}.backup-actions .button{flex:1;white-space:normal}.game-backup #backupMessage{font-size:.75rem;color:var(--gold)}
 @media(max-width:800px){.resume-game{flex-direction:column;align-items:stretch}.resume-actions .button{flex:1}.save-message{grid-column:1/-1;margin:0 0 18px}}
 @media(max-width:800px){.play-toolbar{gap:8px}.view-modes{width:100%}.view-modes button{flex:1}.quick-play{display:flex;width:100%}.panel .status{display:none}.board-heading h1{font-size:clamp(1.9rem,7vw,2.6rem)}}
+
+#reviewOpen{grid-column:1/-1;width:100%;margin:14px 0 18px}
+#reviewDialog{width:min(460px,calc(100vw - 32px));max-height:90dvh;overflow:auto;overscroll-behavior:contain}
+#reviewDialog [hidden]{display:none}
+#reviewDialog .eyebrow{margin:0 0 10px}
+#reviewDialog h2{font-size:clamp(1.55rem,5vw,2rem)}
+#reviewDialog p:not(.eyebrow){font-size:.9rem;line-height:1.5;margin:12px 0}
+#reviewDialog h3{font:1.14rem Georgia,serif;margin:18px 0 0}
+#reviewDialog .button{min-height:44px}
+.review-nav{display:grid;grid-template-columns:46px 1fr 46px;gap:8px}
+.review-nav .button{padding:0;font-size:1.3rem}
+.review-nav select{min-width:0;margin:0}
+#reviewProgress{accent-color:var(--gold);width:100%}
+.review-scores{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border:1px solid var(--line);border-radius:4px}
+.review-scores div{padding:12px;color:var(--muted);font-size:.86rem}
+.review-scores div+div{border-left:1px solid var(--line)}
+.review-scores strong{display:block;font:1.5rem Georgia,serif;color:var(--gold);margin:6px 0}
+#reviewDialog #reviewLine{color:var(--cream);font-variant-numeric:tabular-nums;border-left:2px solid var(--gold);padding-left:12px;line-height:1.7}
+#reviewDialog .review-note{font-size:.8rem}
+@media(max-width:500px){#reviewDialog{padding:22px 18px}#reviewDialog .dialog-actions{gap:8px;margin-top:14px}#reviewDialog .button{padding-inline:10px}}

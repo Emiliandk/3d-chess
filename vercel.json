@@ -1,5 +1,5 @@
 {
   "framework": null,
-  "buildCommand": null,
+  "buildCommand": "python3 scripts/full-assets.py",
   "outputDirectory": "."
 }

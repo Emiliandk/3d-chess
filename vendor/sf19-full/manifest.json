@@ -1,0 +1,46 @@
+{
+  "package": "stockfish@19.0.0",
+  "gitHead": "54fde71d90c7c403964f6cacef48f7bbec495df1",
+  "identity": "Stockfish 19 WASM",
+  "base": "dd8451ec22e1bf0df6147aa3e616aef765fbc9d6",
+  "nnue": {
+    "source": "https://tests.stockfishchess.org/api/nn/nn-1a298aa575a0.nnue",
+    "sha256": "1a298aa575a085434d29027978dc36867fe9c5bcea9376654b7a8eba1e52dfc2",
+    "bytes": 98511183,
+    "memoryOffset": 36144
+  },
+  "files": {
+    "analysis-loader.js": {
+      "sha256": "75300472fde0b9078e362658c69544e12f5e9931f5880c107691c3c0b26ef864",
+      "bytes": 337
+    },
+    "scripts/full-assets.py": {
+      "sha256": "0fb038b39376bf5f65bed928277631c4e00dfb69bf021618e234495a11d708e3",
+      "bytes": 2610
+    },
+    "vendor/sf19/AUTHORS": {
+      "sha256": "f81e7d74c350626766382ec67fa262c38cda00cb8b501790f95cdebb526006c1",
+      "bytes": 6881
+    },
+    "vendor/sf19/Copying.txt": {
+      "sha256": "0b383d5a63da644f628d99c33976ea6487ed89aaa59f0b3257992deac1171e6b",
+      "bytes": 35821
+    },
+    "vendor/sf19-full/NOTICE.txt": {
+      "sha256": "caedb395b8271227ab4736ad7087675567a6e52c7d46652e93823833bacbb2dd",
+      "bytes": 1371
+    },
+    "vendor/sf19-full/source.tar.gz": {
+      "sha256": "bbcd9851cc6de6a73084e6898d05366df02dfbe652adff1f6caaac023fc311c4",
+      "bytes": 79709608
+    },
+    "vendor/sf19-full/stockfish-19-single.js": {
+      "sha256": "72772f8bdd7353e4e24245d946bb831f56bcccf02fa16a779c1b92a6c00e5cc2",
+      "bytes": 21315
+    },
+    "vendor/sf19-full/stockfish-19-single.wasm": {
+      "sha256": "8725c26572762617fd96b2ea83ff130e6640b85815890d682bf8c49db0820721",
+      "bytes": 99102793
+    }
+  }
+}

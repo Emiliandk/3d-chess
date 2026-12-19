@@ -39,6 +39,7 @@ function syncControls(s){
   for(const id of ['newGame','humanColor','skillLevel','retryEngine','claimDraw'])$(id).disabled=!playable;
   for(const id of ['resetView','viewPlay','viewRoom','resumeButton','freshButton'])$(id).disabled=!sceneReady;
   $('droneToggle').disabled=!sceneReady||droneState.reducedMotion;
+  $('reviewOpen').disabled=!playable||!s.moveLog.length||!!s.pendingPromotion||(!s.gameOver&&s.turn!==s.humanColor);
   $('undo').disabled=$('mobileUndo').disabled=!playable||!s.canUndo;
   $('exportGame').disabled=$('exportBeforeImport').disabled=!(sceneReady||savedGame);
   $('importGame').disabled=!sceneReady||importReading||Boolean(pendingImport);
@@ -72,6 +73,102 @@ function showState(s){
 }
 const localEngine=createLocalEngine();
 const game=createGame({onChange:showState,localEngine});
+// Analysis uses a detached history. No module or worker is loaded before consent.
+const review=$('reviewDialog'), ply=$('reviewPly');
+let snapshot, analysis, generation=0;
+function endReview(){
+  generation++;
+  analysis?.dispose();
+  analysis=null;
+  snapshot=null;
+}
+function dismissReview(){
+  endReview();
+  review.close();
+  $('reviewOpen').focus();
+}
+function moveLabel(i){
+  const move=snapshot[i];
+  return Math.floor(i/2)+1+(i%2?'… ':'. ')+move.text+' ('+move.uci.slice(0,2)+'–'+move.uci.slice(2)+')';
+}
+function reviewNav(){
+  $('reviewPrev').disabled=ply.selectedIndex<=0;
+  $('reviewNext').disabled=ply.selectedIndex>=snapshot.length-1;
+}
+$('reviewOpen').addEventListener('click',()=>{
+  if($('reviewOpen').disabled)return;
+  snapshot=game.getState().moveLog;
+  ply.replaceChildren(...snapshot.map((m,i)=>new Option(moveLabel(i),String(i))));
+  const color=game.getState().humanColor;
+  const last=snapshot.map(m=>m.color).lastIndexOf(color);
+  ply.selectedIndex=last<0?snapshot.length-1:last;
+  reviewNav();
+  $('reviewStatus').textContent='';
+  $('reviewStart').hidden=false;
+  $('reviewStart').textContent='Hent og analysér';
+  $('reviewCancel').textContent='Annuller';
+  $('reviewProgress').hidden=$('reviewResult').hidden=true;
+  $('reviewInfo').hidden=false;
+  review.showModal();
+});
+async function runReview(){
+  const id=++generation;
+  const i=ply.selectedIndex;
+  const current=()=>id===generation&&review.open;
+  const status=$('reviewStatus'), bar=$('reviewProgress');
+  $('reviewInfo').hidden=$('reviewStart').hidden=$('reviewResult').hidden=true;
+  $('reviewCancel').textContent='Afbryd';
+  if(document.activeElement===document.body)$('reviewCancel').focus();
+  status.textContent='Forbereder analyse…';
+  bar.hidden=true;
+  try {
+    const {createAnalysis,formatScore,comparison}=await import('./analysis.js');
+    if(!current())return;
+    analysis??=createAnalysis();
+    const result=await analysis.compare(snapshot.map(m=>m.uci),i,(message,bytes)=>{
+      if(!current())return;
+      status.textContent=message;
+      bar.hidden=bytes===undefined;
+      if(!bar.hidden)bar.value=bytes;
+    });
+    if(!current())return;
+    const {before,after}=result;
+    $('reviewBefore').textContent=formatScore(before);
+    $('reviewAfter').textContent=formatScore(after);
+    $('reviewDepthA').textContent='Dybde '+before.depth;
+    $('reviewDepthB').textContent=after.terminal?'Slutstilling':'Dybde '+after.depth;
+    $('reviewDelta').textContent=comparison(before,after);
+    $('reviewSuggestion').textContent=before.pv[0]===snapshot[i].uci?
+      'Motoren foreslår samme træk':'Motorens alternativ før trækket';
+    $('reviewLine').textContent=before.line;
+    $('reviewResult').hidden=false;
+    $('reviewCancel').textContent='Luk';
+    status.textContent=result.name+' · '+moveLabel(i);
+  }catch{
+    if(!current())return;
+    analysis?.dispose();
+    analysis=null;
+    bar.hidden=true;
+    status.textContent='Analysen kunne ikke gennemføres. Kontrollér forbindelsen og ledig hukommelse. Partiet er bevaret.';
+    $('reviewStart').textContent='Prøv igen';
+    $('reviewStart').hidden=false;
+    $('reviewCancel').textContent='Luk';
+  }
+}
+function chooseReview(){
+  reviewNav();
+  if($('reviewStart').hidden)void runReview();
+}
+ply.addEventListener('change',chooseReview);
+$('reviewPrev').addEventListener('click',()=>{ply.selectedIndex--;chooseReview();});
+$('reviewNext').addEventListener('click',()=>{ply.selectedIndex++;chooseReview();});
+$('reviewStart').addEventListener('click',runReview);
+$('reviewCancel').addEventListener('click',dismissReview);
+$('reviewClose').addEventListener('click',dismissReview);
+review.addEventListener('cancel',event=>{event.preventDefault();dismissReview();});
+review.addEventListener('close',()=>{if(!review.open)endReview();});
+window.addEventListener?.('pagehide',()=>{if(review.open)dismissReview();});
+
 function finishResumeChoice(){awaitingResume=false;savedGame=null;saveEnabled=true;$('resumeGame').hidden=true;if(resumeModal.open)resumeModal.close();showState(game.getState());}
 function offerResumeChoice(){
   if(!awaitingResume||!sceneReady)return false;
@@ -125,7 +222,7 @@ $('viewRoom').addEventListener('click',()=>sceneView?.setViewMode('room'));
 $('droneToggle').addEventListener('click',()=>sceneView?.toggleDrone());
 document.addEventListener('keydown',event=>{
   if(event.defaultPrevented||(event.code!=='Space'&&event.key!==' ')||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
-  if(!sceneReady||droneState.reducedMotion||[promotion,resetModal,drawModal,importModal,resumeModal].some(dialog=>dialog.open))return;
+  if(!sceneReady||droneState.reducedMotion||[promotion,resetModal,drawModal,importModal,resumeModal,$('reviewDialog')].some(dialog=>dialog.open))return;
   // Preserve Space's native action on focused controls and in editable content.
   if(event.target?.closest('button,a,input,textarea,select,summary,[contenteditable]:not([contenteditable="false"]),[role="textbox"]'))return;
   // Capture before the canvas: its other keys pause the camera, and Enter

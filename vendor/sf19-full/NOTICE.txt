@@ -1,0 +1,19 @@
+Stockfish.js 19 WASM, single-threaded full network, unmodified JS and WASM.
+Copyright 2026 Chess.com, LLC, browser port by Nathan Rugg.
+Based on Stockfish by T. Romstad, M. Costalba, J. Kiiski, G. Linscott
+and other contributors. See ../sf19/AUTHORS and ../sf19/Copying.txt (GPLv3).
+No warranty. Keep the notices, license and equivalent access to source.
+Release https://stockfishchess.org/blog/2026/stockfish-19/
+Upstream https://github.com/nmrugg/stockfish.js/tree/54fde71d90c7c403964f6cacef48f7bbec495df1
+npm stockfish@19.0.0 package/bin/stockfish-19-single.{js,wasm}
+https://registry.npmjs.org/stockfish/-/stockfish-19.0.0.tgz
+sha512-jDyYLbqNpboQcMs5HodTHI2CrKL74zkQWb1+sgoNXw5HI6avTblW4G0X7afFt3BBOc6VbTSkOV64EUxm/DWSpg==
+Full network https://tests.stockfishchess.org/api/nn/nn-1a298aa575a0.nnue
+SHA256 1a298aa575a085434d29027978dc36867fe9c5bcea9376654b7a8eba1e52dfc2
+Complete corresponding source, including network and build scripts: ./source.tar.gz
+Extract with tar xzf source.tar.gz and cd stockfish.js
+Use Node, make and Emscripten 3.1.7 on PATH, then node build.js --all --only-single
+See README.md and node build.js --help for upstream toolchain options.
+Recreate the shipped static assets from the pinned npm package and existing
+Lite source tree with python3 scripts/full-assets.py from the app root.
+See manifest.json for SHA-256 digests and byte lengths.
