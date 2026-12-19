@@ -78,7 +78,7 @@ export async function createChessScene({canvas,onSquare,onReady,onError,onCamera
   };
   const markerRoot=new THREE.Group();world.add(markerRoot);
   const ringGeo=new THREE.RingGeometry(.367,.421,48),ringOutline=new THREE.RingGeometry(.35,.438,48);
-  const dotGeo=new THREE.CircleGeometry(.103,32),dotOutline=new THREE.CircleGeometry(.132,32);
+  const dotGeo=new THREE.CircleGeometry(.155,32),dotOutline=new THREE.CircleGeometry(.202,32);
   const lastGeo=new THREE.PlaneGeometry(.96,.96);
   function focusFrame(outer,inner){
     const shape=new THREE.Shape().moveTo(-outer,-outer).lineTo(outer,-outer).lineTo(outer,outer).lineTo(-outer,outer).closePath();
@@ -87,6 +87,9 @@ export async function createChessScene({canvas,onSquare,onReady,onError,onCamera
     return new THREE.ShapeGeometry(shape);
   }
   const focusGeo=focusFrame(.473,.45),focusOutline=focusFrame(.486,.44);
+  // Leave the outer edge free for the independent keyboard focus frame.
+  const selectedGeo=focusFrame(.417,.325),selectedOutline=focusFrame(.44,.29);
+  const captureGeo=new THREE.RingGeometry(.36,.442,48),captureOutline=new THREE.RingGeometry(.329,.476,48);
   function marker(geo,mat,r,c,y=BOARD_SURFACE_Y+.006){const m=new THREE.Mesh(geo,mat);m.rotation.x=-Math.PI/2;m.position.copy(point(r,c,y));markerRoot.add(m);}
   function outlinedMarker(geo,outline,material,{r,c},height){
     marker(outline,markerMats.outline,r,c,BOARD_SURFACE_Y+height);
@@ -95,8 +98,8 @@ export async function createChessScene({canvas,onSquare,onReady,onError,onCamera
   function updateMarkers(){
     markerRoot.clear();if(!state)return;
     if(state.lastMove)for(const p of [state.lastMove.from,state.lastMove.to])marker(lastGeo,markerMats.last,p.r,p.c,BOARD_SURFACE_Y+.003);
-    if(state.selected)outlinedMarker(ringGeo,ringOutline,markerMats.selected,state.selected,.006);
-    for(const p of state.legalTargets)outlinedMarker(p.capture?ringGeo:dotGeo,p.capture?ringOutline:dotOutline,markerMats.legal,p,.008);
+    if(state.selected)outlinedMarker(selectedGeo,selectedOutline,markerMats.selected,state.selected,.006);
+    for(const p of state.legalTargets)outlinedMarker(p.capture?captureGeo:dotGeo,p.capture?captureOutline:dotOutline,markerMats.legal,p,.008);
     if(state.checkSquare)outlinedMarker(ringGeo,ringOutline,markerMats.check,state.checkSquare,.011);
     const target=pieceDrag?.getTarget();
     if(target)outlinedMarker(ringGeo,ringOutline,markerMats.legal,target,.013);
@@ -185,6 +188,20 @@ export async function createChessScene({canvas,onSquare,onReady,onError,onCamera
     for(let i=0;i<8;i++){label('abcdefgh'[i],i-3.5,4.35);label('abcdefgh'[i],i-3.5,-4.35,Math.PI);label(String(8-i),-4.35,i-3.5);label(String(8-i),4.35,i-3.5,Math.PI);}
     materials.w=new THREE.MeshPhysicalMaterial({color:0xfff9ef,map:lightWood,roughness:.32,clearcoat:.52,clearcoatRoughness:.22});
     materials.b=new THREE.MeshPhysicalMaterial({map:blackWood,roughness:.31,clearcoat:.58,clearcoatRoughness:.23});
+    // A warm edge on ebony and a shaded edge on ivory separate overlapping
+    // silhouettes without changing the piece meshes or their picking surfaces.
+    for(const [side,material] of Object.entries(materials)){
+      material.onBeforeCompile=shader=>{
+        shader.uniforms.edgeTint={value:new THREE.Color(side==='w'?0x613618:0xc39965)};
+        shader.uniforms.edgeStrength={value:side==='w'?0.98:0.62};
+        shader.fragmentShader='uniform vec3 edgeTint; uniform float edgeStrength;\n'+shader.fragmentShader.replace(
+          '#include <colorspace_fragment>',
+          `float edge = 1.0 - smoothstep(0.0, 0.72, abs(dot(normal, normalize(vViewPosition))));
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, edgeTint, edge * edgeStrength);
+          #include <colorspace_fragment>`
+        );
+      };
+    }
     Object.keys(PIECES).forEach((type,i)=>templates[type]=models[i].scene);
     renderer.shadowMap.needsUpdate=true;ready=true;resetView();if(state)api.update(state);needsRender=true;renderScene();onReady?.();
   }catch(error){onError?.(error);throw error;}
