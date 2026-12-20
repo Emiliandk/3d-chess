@@ -68,6 +68,7 @@ dialog{background:#2d261e;border:1px solid var(--control-line);border-radius:4px
 .drone-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:8px 12px;background:transparent;color:var(--muted);border:0;border-radius:3px;font-size:.875rem;line-height:1.4;text-align:left}
 .drone-button[aria-pressed=true]{color:var(--gold-hover);text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:5px}
 .drone-button:not(:disabled):hover{color:var(--cream);background:#f3e9d614}
+.drone-button:focus-visible{outline:none;color:var(--cream);text-decoration-line:underline;text-decoration-style:double;text-decoration-color:var(--focus);text-underline-offset:5px;text-decoration-thickness:1px}
 :root:fullscreen .play-toolbar{position:fixed;top:22px;right:22px;z-index:2;display:block;margin:0;max-width:calc(100% - 44px)}
 :root:fullscreen .play-toolbar .view-modes,:root:fullscreen .play-toolbar .quick-play{display:none}
 :root:fullscreen .drone-button{background:#171512e8;color:var(--cream);box-shadow:0 3px 18px #0006}
