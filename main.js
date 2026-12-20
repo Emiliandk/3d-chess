@@ -37,7 +37,7 @@ function showDroneState(state){
 function syncControls(s){
   const playable=sceneReady&&!awaitingResume;
   for(const id of ['newGame','humanColor','skillLevel','retryEngine','claimDraw'])$(id).disabled=!playable;
-  for(const id of ['resetView','viewPlay','viewRoom','resumeButton','freshButton'])$(id).disabled=!sceneReady;
+  for(const id of ['viewPlay','viewRoom','resumeButton','freshButton'])$(id).disabled=!sceneReady;
   $('droneToggle').disabled=!sceneReady||droneState.reducedMotion;
   $('reviewOpen').disabled=!playable||!s.moveLog.length||!!s.pendingPromotion||(!s.gameOver&&s.turn!==s.humanColor);
   $('undo').disabled=$('mobileUndo').disabled=!playable||!s.canUndo;
@@ -232,7 +232,6 @@ document.addEventListener('keydown',event=>{
 },true);
 $('humanColor').addEventListener('change',e=>requestNewGame({humanColor:e.target.value}));
 $('skillLevel').addEventListener('change',e=>game.setDepth(e.target.value));
-$('resetView').addEventListener('click',()=>sceneView?.resetView(game.getState().humanColor));
 $('retryEngine').addEventListener('click',()=>game.retryEngine());
 $('reloadScene').addEventListener('click',()=>location.reload());
 function downloadBackup(){

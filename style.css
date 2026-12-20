@@ -110,3 +110,5 @@ dialog{background:#2d261e;border:1px solid var(--control-line);border-radius:4px
 @media(max-width:800px){
  .resume-actions .button{min-width:max-content}
 }
+
+.board-toolbar .view-controls{margin-inline-start:auto}
