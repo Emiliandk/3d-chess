@@ -64,10 +64,8 @@ dialog{background:#2d261e;border:1px solid var(--control-line);border-radius:4px
 .view-modes{display:flex;gap:10px}
 .view-modes button{min-height:44px;padding:8px 12px;border:0;border-radius:3px;background:transparent;color:var(--muted);font-size:.875rem}
 .view-modes button[aria-pressed=true]{color:var(--cream);text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:7px}
-.view-modes button:not(:disabled):hover{color:var(--cream);background:#f3e9d60d}
 .drone-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:8px 12px;background:transparent;color:var(--muted);border:0;border-radius:3px;font-size:.875rem;line-height:1.4;text-align:left}
 .drone-button[aria-pressed=true],.drone-button:focus-visible{color:var(--cream);text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:7px}
-.drone-button:not(:disabled):hover{color:var(--cream);background:#f3e9d614}
 .drone-button:focus-visible{outline:none}
 :root:fullscreen .play-toolbar{position:fixed;top:22px;right:22px;left:22px;z-index:2;display:flex;margin:0;max-width:none;pointer-events:none}
 :root:fullscreen .play-toolbar .view-modes,:root:fullscreen .play-toolbar .quick-play{display:none}
@@ -124,3 +122,9 @@ dialog{background:#2d261e;border:1px solid var(--control-line);border-radius:4px
 }
 
 .play-toolbar button{font:400 .875rem/1.4 Arial,Helvetica,sans-serif}
+
+/* Match the fullscreen hover without adding a surface or changing selection. */
+@media (hover:hover) {
+ .play-toolbar .view-modes button:not(:disabled):hover,
+ .play-toolbar #droneToggle:not(:disabled):hover{color:var(--gold)}
+}
