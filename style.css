@@ -122,3 +122,5 @@ dialog{background:#2d261e;border:1px solid var(--control-line);border-radius:4px
  .play-toolbar #droneToggle{justify-self:start}
  :root:fullscreen .play-toolbar{inset-inline:12px;top:12px}
 }
+
+.play-toolbar button{font:400 .875rem/1.4 Arial,Helvetica,sans-serif}

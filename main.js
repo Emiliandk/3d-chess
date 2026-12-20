@@ -29,8 +29,8 @@ function showViewMode(mode){viewMode=mode;$('viewPlay').setAttribute('aria-press
 function showDroneState(state){
   droneState=state;
   $('droneToggle').setAttribute('aria-pressed',String(state.running));
-  $('droneLabel').textContent=state.reducedMotion?'Rotation slået fra':'Spacebar to Start/Stop Rotation';
-  $('droneToggle').title=state.reducedMotion?'Rotation er slået fra ved reduceret bevægelse.':state.running?'Stop rotation (Spacebar)':'Start rotation (Spacebar)';
+  $('droneLabel').textContent=state.reducedMotion?'Rotation slået fra':(state.running?'Stop rotation':'Start rotation');
+  $('droneToggle').title=state.reducedMotion?'Rotation er slået fra ved reduceret bevægelse.':state.running?'Stop rotation (mellemrum)':'Start rotation (mellemrum)';
   $('droneMessage').textContent=state.reducedMotion?'Rotation er slået fra ved reduceret bevægelse.':state.running?'Rotation rundt om brættet er startet.':'Rotationen er sat på pause.';
   syncControls(game.getState());
 }

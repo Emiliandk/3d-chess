@@ -211,10 +211,10 @@ test('drone control updates accessible state, protects the saved game and disabl
   const storage=memory(record(['e2e4','e7e5']));
   const app=await mount(storage),before=storage.raw();
   assert.equal(app.element('droneToggle').getAttribute('aria-pressed'),'true');
-  assert.equal(app.element('droneLabel').textContent,'Spacebar to Start/Stop Rotation');
+  assert.equal(app.element('droneLabel').textContent,'Stop rotation');
   await app.click('droneToggle');
   assert.equal(app.element('droneToggle').getAttribute('aria-pressed'),'false');
-  assert.equal(app.element('droneLabel').textContent,'Spacebar to Start/Stop Rotation');
+  assert.equal(app.element('droneLabel').textContent,'Start rotation');
   await app.click('droneToggle');assert.equal(app.scene.drone.running,true);
   app.reducedMotion(true);
   assert.equal(app.element('droneToggle').disabled,true);
