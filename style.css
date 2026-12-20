@@ -69,7 +69,7 @@ dialog{background:#2d261e;border:1px solid var(--control-line);border-radius:4px
 .drone-button[aria-pressed=true],.drone-button:focus-visible{color:var(--cream);text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:7px}
 .drone-button:not(:disabled):hover{color:var(--cream);background:#f3e9d614}
 .drone-button:focus-visible{outline:none}
-:root:fullscreen .play-toolbar{position:fixed;top:22px;right:22px;z-index:2;display:block;margin:0;max-width:calc(100% - 44px)}
+:root:fullscreen .play-toolbar{position:fixed;top:22px;right:22px;left:22px;z-index:2;display:flex;margin:0;max-width:none;pointer-events:none}
 :root:fullscreen .play-toolbar .view-modes,:root:fullscreen .play-toolbar .quick-play{display:none}
 :root:fullscreen .drone-button{background:#171512e8;color:var(--cream);box-shadow:0 3px 18px #0006}
 .quick-play{display:none;align-items:center;justify-content:space-between;gap:12px;font-size:.875rem;line-height:1.5}
@@ -111,4 +111,14 @@ dialog{background:#2d261e;border:1px solid var(--control-line);border-radius:4px
  .resume-actions .button{min-width:max-content}
 }
 
-.board-toolbar .view-controls{margin-inline-start:auto}
+/* Keep the play controls together above the board. */
+.play-toolbar{justify-content:flex-start}
+.play-toolbar #fullscreenToggle{margin-inline-start:auto;white-space:nowrap}
+:root:fullscreen .play-toolbar button{pointer-events:auto}
+:root:fullscreen .play-toolbar #fullscreenToggle{padding-inline:10px;background:#171512e8;border-radius:3px}
+@media(max-width:800px){
+ .play-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+ .play-toolbar .view-modes,.play-toolbar .quick-play{grid-column:1/-1}
+ .play-toolbar #droneToggle{justify-self:start}
+ :root:fullscreen .play-toolbar{inset-inline:12px;top:12px}
+}
