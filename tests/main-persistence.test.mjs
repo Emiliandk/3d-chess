@@ -171,7 +171,7 @@ async function mount(storage = memory(), replies = []) {
     options.onReady();
     return {
       update: state => { scene.state = state; },
-      resetView: side => { scene.drone.running=false;publishDrone();scene.resetSides.push(side); options.onCameraChange(side); },
+      resetView: side => { scene.drone.running=false;publishDrone();scene.resetSides.push(side); },
       setViewMode: mode => { scene.drone.running=false;publishDrone();scene.viewMode = mode; options.onViewModeChange(mode); },
       startDrone:()=>{scene.drone.running=true;publishDrone();},
       pauseDrone:()=>{scene.drone.running=false;publishDrone();},
@@ -401,7 +401,6 @@ test('an empty saved black game restores its colour and camera before the comput
   assert.equal(app.element('humanColor').value, 'b');
   assert.equal(app.element('skillLevel').value, '9');
   assert.equal(app.scene.resetSides.at(-1), 'b');
-  assert.equal(app.element('viewSide').textContent, 'SORTS SIDE');
   assert.equal(storage.saved().game.humanColor, 'b');
   await waitFor(() => app.scene.state.moveLog.length === 1, 'saved black game computer opening');
   assert.equal(app.requests[0].body.depth, 9);

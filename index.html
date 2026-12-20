@@ -4,21 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#171512">
-  <meta name="application-version" content="2.5.0">
+  <meta name="application-version" content="2.5.1">
   <meta name="description" content="Prøv 3D Chess mod Stockfish. Drej brættet, vælg computerens søgning, og spil i dit eget tempo i varme biblioteksomgivelser.">
   <title>Chess</title>
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./style.css?v=2.5.1">
   <link rel="icon" href="/favicon.ico?v=portrait-20261012-d2362f12ee5b" type="image/x-icon" sizes="16x16 24x24 32x32 48x48 64x64 128x128 256x256">
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="https://emilian.dk/" aria-label="Til Emilians portfolio"><span class="brand-initial">E.</span><span>EMILIAN<span class="brand-sub">3D CHESS</span></span></a>
-    <p class="header-note">Find din vinkel. Gør dit træk.</p>
     <a class="portfolio-link" href="https://emilian.dk/">Til portfolio <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
   </header>
   <main class="app">
     <section class="game-area" aria-labelledby="board-title">
-      <div class="board-heading"><div><p class="eyebrow">VED BRÆTTET</p><h1 id="board-title">Tag plads. Giv modspil.</h1></div><span class="view-label">3D · FRI SYNSVINKEL</span></div>
+      <div class="board-heading"><div><h1 id="board-title">Tag plads. Giv modspil.</h1></div></div>
       <section class="resume-game" id="resumeGame" aria-labelledby="resumeTitle" hidden>
         <div><h2 id="resumeTitle">Dit sidste parti venter.</h2><p>Fortsæt fra den stilling, der er gemt i denne browser.</p></div>
         <div class="resume-actions"><button class="button primary" id="resumeButton" type="button" disabled>Fortsæt dit parti</button><button class="button secondary" id="freshButton" type="button" disabled>Start forfra</button></div>
@@ -34,7 +32,6 @@
       <div class="stage" id="stage">
         <canvas id="boardCanvas" tabindex="0" role="application" aria-label="3D-skakbræt" aria-describedby="board-help keyboard-help"></canvas>
         <div class="loading" id="loading" role="status"><svg class="icon loading-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v5m-2.5-2.5h5M9 16l-3.1-4.7a2.6 2.6 0 0 1 4.4-2.7L12 11l1.7-2.4a2.6 2.6 0 0 1 4.4 2.7L15 16m-6 0h6l2 4H7l2-4Z"/></svg><p id="loadingText">Sætter brikkerne på plads…</p><button id="reloadScene" class="button secondary" hidden>Prøv igen</button></div>
-        <div class="scene-caption" aria-hidden="true"><span id="viewSide">HVIDS SIDE</span><span>VALNØD & MESSING</span></div>
       </div>
       <div class="board-toolbar">
         <p id="board-help"><svg class="icon mouse-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12h18m-4-4 4 4-4 4M7 8l-4 4 4 4"/></svg> Træk en brik til et lovligt felt, eller klik på brik og felt <span class="separator">·</span> Træk på et tomt område, eller brug højre museknap for at dreje <span class="separator">·</span> Rul for at zoome</p>
@@ -76,7 +73,6 @@
       <details class="about-engine"><summary>Om skakmotoren og dine data</summary><p>Motoren hentes fra denne side ved første computertræk og beregner trækkene i din browser. Stillingen sendes ikke til en skaktjeneste. Valgene ændrer søgedybden fra 3 til 18; de angiver ikke et bestemt spillerniveau eller Elo-tal.</p><p>Partiet og dine valg gemmes i denne browser på denne enhed. De følger ikke automatisk med til andre enheder. Computeren kræver remis, når reglerne giver mulighed for det.</p><p><a href="https://stockfishchess.org/" target="_blank" rel="noopener noreferrer">Stockfish</a> er GPLv3-licenseret. <a href="./credits.html" target="_blank" rel="noopener noreferrer">Motorens kildekode, licens og 3D-materialer</a>.</p></details>
     </aside>
   </main>
-  <footer class="site-footer"><span>ET SKAKSPIL AF EMILIAN</span><span>Gode træk må gerne tage tid.</span></footer>
   <dialog id="reviewDialog" aria-labelledby="reviewTitle" aria-describedby="reviewInfo">
     <button id="reviewClose" class="dialog-close" type="button" aria-label="Luk analysen">×</button>
     <p class="eyebrow">PARTIANALYSE</p>
@@ -111,7 +107,7 @@
   <dialog id="drawModal" aria-labelledby="drawTitle" aria-describedby="drawDescription"><h2 id="drawTitle">Kræv remis med dit næste træk</h2><p id="drawDescription">Vælg det træk, du vil kræve remis på grundlag af. Partiet afsluttes, uden at trækket bliver spillet.</p><label for="drawMove">Dit påtænkte træk</label><select id="drawMove"></select><form method="dialog" class="dialog-actions"><button class="button secondary" value="cancel" autofocus>Spil videre</button><button class="button primary" id="confirmDraw" value="confirm">Kræv remis</button></form></dialog>
   <dialog id="promotionModal" aria-labelledby="promotionTitle"><form method="dialog"><button class="dialog-close" aria-label="Annuller bondeforvandling">×</button></form><p class="eyebrow">SIDSTE RÆKKE</p><h2 id="promotionTitle">Lille bonde. Nye ambitioner.</h2><p>Vælg, hvilken brik bonden skal forvandles til.</p><div class="promotion-grid"><button data-promote="q">♕<span>Dronning</span></button><button data-promote="r">♖<span>Tårn</span></button><button data-promote="b">♗<span>Løber</span></button><button data-promote="n">♘<span>Springer</span></button></div></dialog>
   <script type="module" src="./fullscreen.js"></script>
-  <script type="module" src="./main.js"></script>
+  <script type="module" src="./main.js?v=2.5.1"></script>
   <noscript>Aktivér JavaScript for at spille 3D-skak.</noscript>
 </body>
 </html>
