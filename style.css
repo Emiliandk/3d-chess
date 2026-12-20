@@ -104,8 +104,9 @@ dialog{background:#2d261e;border:1px solid var(--control-line);border-radius:4px
 @media(max-width:500px){#reviewDialog{padding:22px 18px}#reviewDialog .dialog-actions{gap:8px;margin-top:14px}#reviewDialog .button{padding-inline:10px}}
 
 /* The resume prompt is furniture, not a second board frame. */
-#resumeGame #freshButton{background:transparent;border-color:transparent;text-decoration:underline;text-decoration-color:#c9bda780;text-underline-offset:4px}
-#resumeGame #freshButton:not(:disabled):hover{color:var(--gold-hover);text-decoration-color:currentColor}
+#resumeGame .resume-actions .button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;border:0;background:transparent;box-shadow:none;color:var(--muted);font-weight:400}
+#resumeGame #resumeButton,#resumeGame .resume-actions .button:focus-visible,#resumeGame #freshButton:not(:disabled):hover{color:var(--cream);text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:7px}
+#resumeGame .resume-actions .button:focus-visible{outline:none}
 @media(max-width:800px){
  .resume-actions .button{min-width:max-content}
 }
