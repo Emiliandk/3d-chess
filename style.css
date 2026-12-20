@@ -17,7 +17,18 @@
   color: var(--cream);
   background: var(--bg);
 }
-body { background: radial-gradient(ellipse at 25% 0%, #29211a, var(--bg) 54rem); }
+body { min-height: 100vh; isolation: isolate; background: var(--bg); }
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, #17131052, #17131042 54%, #17131078),
+    url("./assets/sunburst/chess-ambient.webp") center / cover no-repeat,
+    radial-gradient(ellipse at 25% 0%, #29211a, var(--bg) 54rem);
+}
+:root:fullscreen body::before { display: none; }
 .icon {
   width: 1.125rem;
   height: 1.125rem;

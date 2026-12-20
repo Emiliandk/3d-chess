@@ -1,8 +1,9 @@
 {
-  "version": "2.5.1",
+  "version": "2.5.2",
   "releasedOn": "2026-12-20",
   "changes": [
-    "Fjernet afsenderbjælke, slogans og dekorative mærkater",
+    "Gennemgående baggrund i mørk valnød og varmt lys",
+    "Skillelinjen over brættets overskrift er fjernet",
     "Bræt, spil og partianalyse er uændret"
   ]
 }
