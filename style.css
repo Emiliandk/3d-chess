@@ -128,3 +128,12 @@ dialog{background:#2d261e;border:1px solid var(--control-line);border-radius:4px
  .play-toolbar .view-modes button:not(:disabled):hover,
  .play-toolbar #droneToggle:not(:disabled):hover{color:var(--gold)}
 }
+
+/* Let the upper game panel share the quiet rules and open space of the history. */
+.panel .piece-emblem{border:0;background:transparent}
+.panel .status{padding:10px 0 15px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;color:var(--cream)}
+.panel .status[data-error=true]{color:#f0ab9b}
+.panel .settings select{background:transparent;border:0;border-bottom:1px solid var(--control-line);border-radius:0;padding-inline:0 12px;color-scheme:dark}
+.panel .controls .button{border:0;background:transparent;color:var(--cream);padding-inline:0;text-align:left;font-weight:400}
+.panel .controls #newGame:not(:disabled){color:var(--gold)}
+.panel .controls .button:not(:disabled):hover{background:transparent;color:var(--gold);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px}
