@@ -135,6 +135,7 @@ function fakeDocument() {
   };
   document.createElement = tag => new Element(tag);
   document.body = new Element('body');
+  document.documentElement = new Element('html');
   document.downloads = [];
   document.getElementById('promotionModal').promotions = [...html.matchAll(/data-promote="([qrbn])"/g)]
     .map(([, type]) => { const button = new Element('button'); button.dataset.promote = type; return button; });
@@ -192,6 +193,9 @@ async function mount(storage = memory(), replies = []) {
       document.getElementById('backupFile').files = [{size, text: async () => text}];
       await document.getElementById('backupFile').emit('change');
     },
+    activeElement: () => document.activeElement,
+    inputMode: () => document.documentElement.dataset.inputMode,
+    pointer: (type, pointerType) => document.emit(type, {pointerType}),
     element: id => document.getElementById(id),
     click: id => document.getElementById(id).click(),
     async change(id, value) {
@@ -267,6 +271,7 @@ test('fullscreen exposes the pending resume choice, preserves a declined save, a
   assert.equal(app.element('resumeModal').open,true);
   await app.click('resumeContinue');
   assert.equal(app.element('resumeModal').open,false);
+  assert.equal(app.activeElement(),app.element('boardCanvas'),'Continuing in the resume dialog leaves focus on the board');
   assert.equal(app.canMove(),true);assert.equal(app.blockedInput(),false);
   assert.deepEqual(app.scene.state.moveLog.map(move=>move.uci),['e2e4','e7e5']);
   app.move('d2','d4');
@@ -280,10 +285,12 @@ test('starting over from the resume dialog still requires confirmation and cance
   assert.equal(app.element('resumeModal').open,false);
   assert.equal(app.element('resetModal').open,true);assert.equal(storage.raw(),before);
   await app.element('resetModal').close('cancel');
+  assert.equal(app.activeElement(),app.element('boardCanvas'),'Cancelling a reset opened from the resume dialog returns focus to the board');
   assert.equal(app.canMove(),false);assert.equal(storage.raw(),before);
   app.blockedInput();await app.click('resumeFresh');
   await app.element('resetModal').close('confirm');
   assert.equal(app.canMove(),true);assert.deepEqual(storage.saved().game.moves,[]);
+  assert.equal(app.activeElement(),app.element('boardCanvas'),'Confirming a new game from the resume dialog focuses the board');
 });
 
 test('entrypoint autosaves played moves and resumes without overwriting the saved game on startup', async () => {
@@ -314,6 +321,7 @@ test('entrypoint autosaves played moves and resumes without overwriting the save
   await resumed.click('resumeButton');
   assert.equal(resumed.canMove(),true,'Piece dragging is enabled after the saved game is resumed');
   assert.equal(resumed.element('resumeGame').hidden, true);
+  assert.equal(resumed.activeElement(),resumed.element('boardCanvas'),'Inline resume does not leave focus on a now-hidden button');
   assert.equal(resumed.element('newGame').disabled, false);
   assert.equal(resumed.element('moveCount').textContent, '2 træk');
   assert.deepEqual(resumed.scene.state.moveLog.map(move => move.uci), ['e2e4', 'e7e5']);
@@ -386,11 +394,13 @@ test('Start forfra protects an unresumed saved game until its confirmation', asy
   await app.click('freshButton');
   await app.element('resetModal').close('cancel');
   assert.equal(app.element('resumeGame').hidden, false);
+  assert.equal(app.activeElement(),app.element('freshButton'),'Cancellation restores the inline choice');
   assert.equal(storage.raw(), before);
   await app.click('freshButton');
   await app.element('resetModal').close('confirm');
   assert.equal(app.element('resumeGame').hidden, true);
   assert.deepEqual(storage.saved().game.moves, []);
+  assert.equal(app.activeElement(),app.element('boardCanvas'),'Focus does not return to the hidden fresh button');
   assert.equal(app.element('newGame').disabled, false);
 });
 
@@ -496,4 +506,52 @@ test('confirmed import rejects a late response from the game it replaces', async
   await pause(80);
   assert.deepEqual(app.storage.saved().game.moves, ['d2d4', 'd7d5']);
   assert.deepEqual(app.scene.state.moveLog.map(move => move.uci), ['d2d4', 'd7d5']);
+});
+
+
+test('pointer mode follows touch, pen and mouse without consuming pointer events',async()=>{
+  const app=await mount();
+  assert.equal(app.inputMode(),undefined);
+  assert.equal((await app.pointer('pointerover','mouse')).defaultPrevented,false);
+  assert.equal(app.inputMode(),'mouse');
+  assert.equal((await app.pointer('pointerdown','touch')).defaultPrevented,false);
+  assert.equal(app.inputMode(),'contact');
+  await app.pointer('pointermove','');
+  assert.equal(app.inputMode(),'contact','Synthetic events must not change the last real input mode');
+  await app.pointer('pointermove','mouse');
+  assert.equal(app.inputMode(),'mouse','Trackpad movement can restore hover after using touch');
+  await app.pointer('pointerover','pen');
+  assert.equal(app.inputMode(),'contact');
+});
+
+test('confirmed form submission focuses the board and a later dialog close cannot steal focus',async()=>{
+  const storage=memory(record(['e2e4','e7e5'])),app=await mount(storage);
+  await app.click('freshButton');
+  const dialog=app.element('resetModal');
+  const event=await dialog.emit('submit',{submitter:{value:'confirm'}});
+  assert.equal(event.defaultPrevented,true);
+  assert.equal(dialog.open,false);
+  assert.equal(app.element('resumeGame').hidden,true);
+  assert.equal(app.activeElement(),app.element('boardCanvas'));
+  assert.deepEqual(storage.saved().game.moves,[]);
+  app.element('newGame').focus();
+  await dialog.emit('close');
+  assert.equal(app.activeElement(),app.element('newGame'),'A delayed close event must not restore a hidden invoker');
+});
+
+test('a standard new-game confirmation keeps the invoker focus',async()=>{
+  const app=await mount(memory(record(['e2e4','e7e5'])));
+  await app.click('resumeButton');
+  await app.click('newGame');
+  await app.element('resetModal').close('confirm');
+  assert.equal(app.activeElement(),app.element('newGame'));
+});
+
+test('resuming a pending engine turn focuses immediately, then does not steal focus again',async()=>{
+  const app=await mount(memory(record(['e2e4'])),['e7e5']);
+  const resume=app.click('resumeButton');
+  assert.equal(app.activeElement(),app.element('boardCanvas'));
+  app.element('viewRoom').focus();
+  await resume;
+  assert.equal(app.activeElement(),app.element('viewRoom'));
 });

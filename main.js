@@ -5,6 +5,15 @@ import {createGameStorage} from './game-storage.js';
 import {createBackupText,parseBackupText,MAX_BACKUP_BYTES} from './game-backup.js';
 
 const $=id=>document.getElementById(id);
+// Media queries detect available input; pointer events distinguish actual touch
+// from a mouse/trackpad on mixed-input devices. Do not intercept game input.
+function trackPointerMode(event){
+  const type=event.pointerType;
+  if(type!=='mouse'&&type!=='touch'&&type!=='pen')return;
+  const mode=type==='mouse'?'mouse':'contact';
+  if(document.documentElement.dataset.inputMode!==mode)document.documentElement.dataset.inputMode=mode;
+}
+for(const type of ['pointerover','pointermove','pointerdown'])document.addEventListener(type,trackPointerMode,{capture:true,passive:true});
 const storage=createGameStorage();
 const saved=storage.load();
 let savedGame=saved?.game||null;
@@ -176,24 +185,31 @@ function offerResumeChoice(){
   if(!resumeModal.open&&!resetModal.open&&!importModal.open){resumeModal.showModal();$('resumeContinue').focus();}
   return true;
 }
-async function startFresh(options={}){finishResumeChoice();game.newGame(options);sceneView?.resetView(game.getState().humanColor);await game.start();}
-function requestNewGame(options={}){
+async function startFresh(options={},returnFocus=null){
+  const fromResume=awaitingResume;
+  finishResumeChoice();game.newGame(options);sceneView?.resetView(game.getState().humanColor);
+  if(fromResume)$('boardCanvas').focus({preventScroll:true});
+  else returnFocus?.focus({preventScroll:true});
+  await game.start();
+}
+function requestNewGame(options={},returnFocus=document.activeElement){
   $('humanColor').value=game.getState().humanColor;
-  if(game.getState().moveLog.length||savedGame?.moves.length){resetOptions=options;resetFocus=document.activeElement;resetModal.returnValue='';resetModal.showModal();}
+  if(game.getState().moveLog.length||savedGame?.moves.length){resetOptions=options;resetFocus=returnFocus;resetModal.returnValue='';resetModal.showModal();}
   else void startFresh(options);
 }
 $('newGame').addEventListener('click',()=>requestNewGame());
-$('freshButton').addEventListener('click',()=>requestNewGame());
+$('freshButton').addEventListener('click',()=>requestNewGame({},$('freshButton')));
 async function resumeSavedGame(){
   if(!savedGame||!game.restoreGame(savedGame)){
     finishResumeChoice();
     $('saveMessage').textContent='Det gemte parti kunne ikke gendannes. Et nyt parti er klar.';
   }else finishResumeChoice();
+  $('boardCanvas').focus({preventScroll:true});
   await game.start();
 }
 $('resumeButton').addEventListener('click',resumeSavedGame);
-$('resumeContinue').addEventListener('click',async()=>{resumeModal.close();await resumeSavedGame();$('boardCanvas').focus();});
-$('resumeFresh').addEventListener('click',()=>{resumeModal.close();requestNewGame();});
+$('resumeContinue').addEventListener('click',async()=>{resumeModal.close();await resumeSavedGame();});
+$('resumeFresh').addEventListener('click',()=>{resumeModal.close();requestNewGame({},$('boardCanvas'));});
 resumeModal.addEventListener('close',()=>{if(!resetModal.open&&!importModal.open&&!promotion.open)$('boardCanvas').focus();});
 document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)offerResumeChoice();});
 // A dialog close event can wait for the next 3D frame. Cancel the search
@@ -201,12 +217,17 @@ document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)
 resetModal.addEventListener('submit',event=>{
   if(event.submitter?.value!=='confirm')return;
   event.preventDefault();
-  const options=resetOptions;
-  resetOptions=null;
+  const options=resetOptions,returnFocus=resetFocus;
+  resetOptions=null;resetFocus=null;
   resetModal.close('');
-  void startFresh(options);
+  void startFresh(options,returnFocus);
 });
-resetModal.addEventListener('close',()=>{const options=resetOptions;resetOptions=null;resetFocus?.focus();if(resetModal.returnValue==='confirm'&&options)void startFresh(options);});
+resetModal.addEventListener('close',()=>{
+  const options=resetOptions,returnFocus=resetFocus;
+  resetOptions=null;resetFocus=null;
+  if(resetModal.returnValue==='confirm'&&options)void startFresh(options,returnFocus);
+  else returnFocus?.focus({preventScroll:true});
+});
 $('undo').addEventListener('click',()=>game.undo());
 $('mobileUndo').addEventListener('click',()=>game.undo());
 $('claimDraw').addEventListener('click',()=>{
